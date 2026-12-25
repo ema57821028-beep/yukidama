@@ -40,11 +40,12 @@ h1,h2,.go,.bomb,#time{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-seri
 .hp button.on{color:#e0314e}
 #opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
 #opts>div{background:var(--snow);border-radius:18px;padding:8px 4px 0 14px;display:flex;align-items:center;gap:4px}
-#opts span{padding-bottom:8px}
+#opts span{padding-bottom:8px}#opts .wide .seg button{flex:1 0 auto}
+@media(max-width:480px){#opts .wide{flex-wrap:wrap;justify-content:center;padding:8px 4px 0}#opts .wide span{width:100%;text-align:center;padding:0}#opts .wide .seg button{padding:0 6px}}
 #opts .seg button{padding:0 12px}
 .go{background:#ffd23f;color:var(--ink);font-size:26px;min-height:64px;padding:0 44px;border-radius:32px;box-shadow:0 6px 0 var(--deep)}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--deep)}
-#how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;color:var(--snow);font-size:15px}
+#how{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;color:var(--snow);font-size:15px}
 #how div{display:flex;gap:10px;align-items:center;line-height:1.35}
 #how canvas{width:44px;height:44px;flex:none}
 #menu.net [data-solo]{display:none}#menu:not(.net) [data-net]{display:none!important}
@@ -63,6 +64,7 @@ h1,h2,.go,.bomb,#time{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-seri
 <div id="code" hidden><span>へやの ばんごう</span><b id="cnum"></b><button id="send">リンクを おくる</button></div>
 <div id="cards"></div>
 <div id="opts">
+<div class="wide"><span>ステージ</span><div class="seg" data-k="stage"><button id="sg0">もり</button><button id="sg1">はし</button><button id="sg2">あな</button><button id="sg3">ぜんぶ</button><button id="sg4">おまかせ</button></div></div>
 <div><span>はやさ</span><div class="seg" data-k="speed"><button id="sp0">ゆっくり</button><button id="sp1">ふつう</button><button id="sp2">はやい</button></div></div>
 <div><span>CPU</span><div class="seg" data-k="cpu"><button id="cp0">よわい</button><button id="cp1">ふつう</button><button id="cp2">つよい</button></div></div>
 <div data-net><span>あいた せき</span><div class="seg" data-k="fill"><button id="fi0">CPU</button><button id="fi1">なし</button></div></div>
@@ -152,7 +154,7 @@ const $=i=>document.getElementById(i),W=13,H=11,FL=.5,FUSE=2.7,GOAL=3;
 const P=[{n:'パパ',c:'#23804a',x:0,y:10},{n:'アルマ',c:'#1f63c4',x:12,y:10},{n:'セドリ',c:'#c96a08',x:0,y:0},{n:'のんちん',c:'#c2307a',x:12,y:0},{n:'コファット',c:'#6f3cb8',x:6,y:0},{n:'ダイチノナイト',c:'#3a3242',x:6,y:10}],SP=P.map(p=>[p.x,p.y]),ALL=P.map((_,i)=>i);
 const DIR=[[0,-1],[1,0],[0,1],[-1,0]];
 // ---- settings, remembered on this device
-let set={who:[1,1,1,1,0,0],hp:[2,2,2,2,2,2],speed:1,cpu:0,snd:1,fill:0};
+let set={who:[1,1,1,1,0,0],hp:[2,2,2,2,2,2],speed:1,cpu:0,snd:1,fill:0,stage:3};
 try{const s=JSON.parse(localStorage.getItem('yukidama')||'null');if(s&&s.who){set={...set,...s};while(set.who.length<6)set.who.push(0);while(set.hp.length<6)set.hp.push(2)}else if(Math.min(innerWidth,innerHeight)<600)set.who=[1,2,2,2,0,0]}catch(e){}
 const save=()=>{try{localStorage.setItem('yukidama',JSON.stringify(set))}catch(e){}};
 
@@ -253,7 +255,16 @@ function snowman(g,i){el(g,0,.42,.33,.08,'#1c4a6333');el(g,0,.2,.32,.26,'#d5e8f2
  rr(g,-.22,-.03,.44,.1,.05,P[i].c);g.fillStyle=P[i].c;rr(g,-.18,-.54,.36,.17,.05,P[i].c);rr(g,-.26,-.41,.52,.06,.03,P[i].c)}
 function ball(g,hot){el(g,0,.36,.32,.09,'#1c4a6344');el(g,0,.02,.36,.36,hot?'#ff9aa8':'#9fc6de');el(g,-.03,-.02,.32,.32,hot?'#ffe3e3':'#fff');el(g,-.13,-.14,.09,.07,'#fff');
  g.strokeStyle=hot?'#d6213f':'#6fa6c8';g.lineWidth=.045;g.lineCap='round';g.beginPath();for(let k=0;k<3;k++){const a=k*Math.PI/3+.5;g.moveTo(-Math.cos(a)*.17,-Math.sin(a)*.17);g.lineTo(Math.cos(a)*.17,Math.sin(a)*.17)}g.stroke()}
-function soft(g){rr(g,-.47,-.4,.94,.87,.14,'#8fbcd4');rr(g,-.47,-.47,.94,.8,.16,'#fff');g.fillStyle='#d6e9f2';g.beginPath();g.roundRect(-.35,-.06,.3,.08,.04);g.roundRect(.06,-.26,.28,.08,.04);g.roundRect(.0,.12,.32,.08,.04);g.fill()}
+function soft(g){el(g,.05,.42,.47,.1,'#1c4a6333');rr(g,-.47,-.2,.94,.67,.1,'#7fb0cc');rr(g,-.47,-.2,.94,.55,.1,'#a5cde0');g.fillStyle='#7fb0cc';g.fillRect(-.2,.14,.035,.2);g.fillRect(.17,.14,.035,.2);g.fillRect(-.45,.3,.9,.03);
+ rr(g,-.47,-.62,.94,.76,.16,'#e3f1f7');rr(g,-.47,-.64,.94,.72,.16,'#fff');g.fillStyle='#d6e9f2';g.beginPath();g.roundRect(-.33,-.24,.3,.07,.04);g.roundRect(.04,-.45,.28,.07,.04);g.roundRect(.02,-.08,.3,.07,.04);g.fill()}
+function hole(g,st,u){ // 1 cracking, 2 open
+ if(st==2){const k=Math.min(1,.4+u*2);el(g,0,.02,.47*k,.44*k,'#eefaff');el(g,0,.02,.42*k,.39*k,'#2f6f96');el(g,0,.07*k,.39*k,.33*k,'#173f5c');el(g,0,.13*k,.32*k,.24*k,'#0a2236');line(g,'#cdeaf5',.03,()=>{for(let a=0;a<7;a++){const q=a*.9+.3;g.moveTo(Math.cos(q)*.42*k,.02+Math.sin(q)*.39*k);g.lineTo(Math.cos(q+.1)*.49*k,.02+Math.sin(q+.1)*.47*k)}});return}
+ el(g,0,.02,.42,.38,'#8cc6da');line(g,'#1f5876',.045,()=>{for(const[x,y,a,b,c,d]of[[0,0,-.13,-.12,-.3,-.16],[0,0,.1,-.15,.13,-.32],[0,0,.16,.05,.34,.12],[0,0,-.04,.17,-.2,.3],[-.13,-.12,-.12,-.25,-.18,-.31],[.16,.05,.2,.18,.15,.29]]){g.moveTo(x,y);g.lineTo(a,b);g.lineTo(c,d)}})}
+function river(g,x,now){g.fillStyle='#2577ab';g.fillRect(x-.51,RY-.5,1.02,1);g.fillStyle='#3a92c4';g.fillRect(x-.51,RY-.1,1.02,.6);g.fillStyle='#5b9ab8';g.fillRect(x-.51,RY-.5,1.02,.2);g.fillStyle='#d8f0f7';g.fillRect(x-.51,RY-.53,1.02,.07);
+ line(g,'#bfe8f6',.035,()=>{for(let k=0;k<2;k++){const q=((x*.37+k*.5+now/2600)%1)-.5,y=RY+.02+k*.24;g.moveTo(x+q*.6-.14,y);g.quadraticCurveTo(x+q*.6,y-.07,x+q*.6+.14,y)}});g.fillStyle='#e9f8fc';g.fillRect(x-.51,RY+.46,1.02,.06)}
+function bridge(g,x){g.save();g.translate(x,RY);g.fillStyle='#0f3f6066';g.fillRect(-.5,-.28,1.12,.72);
+ for(let k=0;k<8;k++){const y=-.68+k*.17,m=1-Math.abs(k-3.5)/3.5;rr(g,-.45,y-m*.1,.9,.16,.03,k%2?'#b9824e':'#a87141');g.fillStyle='#dcaa74';g.fillRect(-.43,y-m*.1,.86,.03)}
+ for(const k of[-1,1]){line(g,'#70452a',.08,()=>{g.moveTo(k*.46,.62);g.quadraticCurveTo(k*.46,-.05,k*.46,-.72)});for(const y of[-.62,-.05,.55]){rr(g,k*.46-.06,y-.26,.12,.34,.03,'#8a5733');rr(g,k*.46-.08,y-.31,.16,.09,.04,'#fff')}line(g,'#8a5733',.05,()=>{g.moveTo(k*.46,-.78);g.quadraticCurveTo(k*.46,-.4,k*.46,.38)})}g.restore()}
 function tree(g){el(g,.03,.38,.42,.12,'#1c4a6344');rr(g,-.08,.2,.16,.22,.04,'#6b4430');
  for(const[y,w]of[[.28,.45],[.03,.37],[-.2,.27]]){g.fillStyle='#1d5b52';g.beginPath();g.moveTo(-w,y);g.quadraticCurveTo(0,y+.12,w,y);g.lineTo(0,y-.36);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(0,y-.36);g.lineTo(-w*.62,y-.1);g.quadraticCurveTo(-w*.2,y-.17,0,y-.08);g.quadraticCurveTo(w*.25,y-.18,w*.5,y-.15);g.fill()}}
 function heart(g,c,s=1){g.fillStyle=c;g.beginPath();g.moveTo(0,.24*s);g.bezierCurveTo(-.4*s,-.02*s,-.24*s,-.32*s,0,-.12*s);g.bezierCurveTo(.24*s,-.32*s,.4*s,-.02*s,0,.24*s);g.fill()}
@@ -268,8 +279,8 @@ const still=(c,f,s=1,dy=0)=>{const g=c.getContext('2d');g.clearRect(0,0,c.width,
 // ---- menu
 $('cards').innerHTML=P.map((p,i)=>`<div class="card" id="k${i}" style="--c:${p.c}"><canvas width="350" height="280"></canvas><h2>${p.n}</h2><button class="pick" data-net id="pk${i}"></button><div class="seg" data-solo><button data-w="1" id="w${i}1">ひと</button><button data-w="2" id="w${i}2">CPU</button><button data-w="0" id="w${i}0">なし</button></div><div class="hp" role="group" aria-label="ハートのかず">${[1,2,3].map(h=>`<button data-h="${h}" id="h${i}${h}" aria-label="ハート${h}こ">♥</button>`).join('')}</div></div>`).join('');
 P.forEach((p,i)=>still($('k'+i).firstChild,g=>animal(g,i),[.84,.78,.78,.8,.78,.78][i],[.06,.11,.11,.08,.11,.11][i]));
-$('how').innerHTML=['ゆきだまを ふやす','はじける はばを のばす','あしが はやくなる','ハートが ひとつ ふえる'].map(t=>`<div><canvas width="88" height="88"></canvas>${t}</div>`).join('');
-document.querySelectorAll('#how canvas').forEach((c,k)=>still(c,g=>item(g,k),1.25));
+$('how').innerHTML=['ゆきだまを ふやす','はじける はばを のばす','あしが はやくなる','ハートが ひとつ ふえる','ひびが はいったら おとしあな！'].map(t=>`<div><canvas width="88" height="88"></canvas>${t}</div>`).join('');
+document.querySelectorAll('#how canvas').forEach((c,k)=>still(c,g=>k==4?hole(g,2,1):item(g,k),k==4?1:1.25));
 function menu(){
  P.forEach((p,i)=>{const k=$('k'+i);k.classList.toggle('off',!net&&!who(i));const pk=$('pk'+i),st=net&&net.seat[i];pk.textContent=st?(net.me==i?'あなた':'ともだち'):'これにする';pk.setAttribute('aria-pressed',!!net&&net.me==i);pk.disabled=!!net&&net.me==i;k.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w==set.who[i]));k.querySelectorAll('[data-h]').forEach(b=>b.classList.toggle('on',+b.dataset.h<=C().hp[i]))});
  document.querySelectorAll('#opts .seg').forEach(s=>[...s.children].forEach((b,j)=>b.setAttribute('aria-pressed',C()[s.dataset.k]==j)));
@@ -310,6 +321,13 @@ function read(){
   out[i].d=[0,1,2,3].includes(v[0])?v[0]:-1;const n=+v[1]||0;if(net.cnt[q.peer]===undefined)net.cnt[q.peer]=0;if(n>net.cnt[q.peer]){out[i].b=1;out[i].at=[+v[2],+v[3]]}net.cnt[q.peer]=n}
  return out}
 
+// ---- stages: bit 1 = river with bridges, bit 2 = pitfalls that crack, open and close
+const RY=5,BR=[2,6,10],HOLES=[[4,2],[8,2],[2,4],[10,4],[6,4],[6,6],[2,6],[10,6],[4,8],[8,8]],CY=9,OPEN=6.8;
+const phase=(k,T=0)=>(120-G.t+T+(k%2)*4.5)%CY;
+const holeAt=(x,y)=>G.stg&2&&G.m[y]&&G.m[y][x]===0?HOLES.findIndex(h=>h[0]==x&&h[1]==y):-1;
+const pit=(x,y,T=0)=>{const k=holeAt(x,y);if(k<0)return 0;const u=phase(k,T);return u<5.4?0:u<OPEN?1:2}; // 0 shut 1 cracking 2 open
+function away(p){let best=null,bd=1e9;const cx=Math.round(p.x),cy=Math.round(p.y);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!solid(x,y)&&holeAt(x,y)<0&&!flameAt(x,y)){const q=Math.hypot(x-cx,y-cy);if(q>1.1&&q<bd){bd=q;best=[x,y]}}if(best)[p.x,p.y]=best;p.go=null}
+
 // ---- game state
 let G=null,wins=ALL.map(()=>0),state='menu',cd=0;
 const at=(x,y)=>x<0||y<0||x>=W||y>=H?1:G.m[y][x];
@@ -319,9 +337,12 @@ const flameAt=(x,y)=>G.fl.some(f=>f.x==x&&f.y==y);
 function round(){
  const m=[...Array(H)].map((_,y)=>[...Array(W)].map((_,x)=>x%2&&y%2?1:Math.random()<.74?2:0));
  const ord=ALL.filter(who).sort((a,b)=>who(a)-who(b)||a-b);for(const[a,b]of SP.slice(0,Math.max(4,ord.length)))for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m[y][x]==2&&Math.abs(x-a)+Math.abs(y-b)<=2)m[y][x]=0;
+ const stg=set.stage>3?Math.floor(Math.random()*4):set.stage;
+ if(stg&1)for(let x=0;x<W;x++)m[RY][x]=BR.includes(x)?0:3;
+ if(stg&2)for(const[x,y]of HOLES)m[y][x]=0;
  const hid={};for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m[y][x]==2&&Math.random()<.4){const r=Math.random();hid[x+','+y]=r<.35?0:r<.68?1:r<.92?2:3}
  const sp=[];for(let r=0;r<3;r++){for(let x=r;x<W-r;x++)sp.push([x,r]);for(let y=r+1;y<H-r;y++)sp.push([W-1-r,y]);for(let x=W-2-r;x>=r;x--)sp.push([x,H-1-r]);for(let y=H-2-r;y>r;y--)sp.push([r,y])}
- G={m,hid,items:[],bombs:[],fl:[],fall:[],sp:sp.filter(([x,y])=>!(x%2&&y%2)),t:120,ft:0,fx:[],shake:0,end:0,
+ G={m,stg,hid,items:[],bombs:[],fl:[],fall:[],sp:sp.filter(([x,y])=>!(x%2&&y%2)),t:120,ft:0,fx:[],shake:0,end:0,
   p:ord.map((i,k)=>({i,x:SP[k][0],y:SP[k][1],d:SP[k][1]?0:2,w:0,hp:C().hp[i],max:1,r:2,sp:0,inv:0,ai:who(i)==2,go:null,wait:Math.random(),cool:1,mv:0}))};
  cd=3.2;state='play';controls();stats()}
 function stats(){for(const p of G.p){const s=$('s'+p.i);if(!s)continue;s.classList.toggle('out',p.hp<=0);s.classList.toggle('me',!!net&&net.me==p.i);s.innerHTML=`<b>${P[p.i].n}${p.ai?' CPU':''}</b><i>${p.hp>0?'♥'.repeat(p.hp):'ゆきだるま'}</i>　<i>${'★'.repeat(wins[p.i])}${'☆'.repeat(GOAL-wins[p.i])}</i>`}}
@@ -335,7 +356,7 @@ function move(p,d,s){
   if((c-p[ax])*v>.001)p[ax]=toward(p[ax],c,s);
   else{const off=p[ox]-o,k=Math.sign(off);if(Math.abs(off)>.12&&!S(c+v,o+k)&&!S(c,o+k))p[ox]=toward(p[ox],o+k,s)}
  }else{const g=Math.min(s,Math.abs(p[ox]-o));p[ox]=toward(p[ox],o,g);p[ax]+=v*(s-g)}}
-function put(p,a){let x=Math.round(p.x),y=Math.round(p.y);if(a&&Math.abs(a[0]-p.x)+Math.abs(a[1]-p.y)<1.7&&!solid(Math.round(a[0]),Math.round(a[1]))){x=Math.round(a[0]);y=Math.round(a[1])}if(p.hp<=0||at(x,y)||bombAt(x,y)||G.bombs.filter(b=>b.o==p).length>=p.max)return false;G.bombs.push({x,y,o:p,r:p.r,t:FUSE});tone(300,.1,'sine',.16,180);return true}
+function put(p,a){let x=Math.round(p.x),y=Math.round(p.y);if(a&&Math.abs(a[0]-p.x)+Math.abs(a[1]-p.y)<1.7&&!solid(Math.round(a[0]),Math.round(a[1]))){x=Math.round(a[0]);y=Math.round(a[1])}if(p.hp<=0||p.f>0||at(x,y)||bombAt(x,y)||G.bombs.filter(b=>b.o==p).length>=p.max)return false;G.bombs.push({x,y,o:p,r:p.r,t:FUSE});tone(300,.1,'sine',.16,180);return true}
 function blast(b,see){const o=[[b.x,b.y]];for(const[dx,dy]of DIR)for(let k=1;k<=b.r;k++){const x=b.x+dx*k,y=b.y+dy*k,c=at(x,y);if(c==1)break;o.push([x,y]);if(c==2)break;if(see&&bombAt(x,y))break}return o}
 function explode(first){
  const q=[first],hit=[];G.bombs=G.bombs.filter(b=>b!=first);boom();G.shake=.2;
@@ -347,17 +368,18 @@ function explode(first){
 function hurt(p){if(p.inv>0||p.hp<=0||G.end)return;p.hp--;p.inv=2.2;p.go=null;if(p.hp<=0)tone(420,.6,'triangle',.2,90);else tone(600,.25,'square',.07,200);stats()}
 function crush(x,y){
  G.m[y][x]=1;G.items=G.items.filter(i=>i.x!=x||i.y!=y);G.bombs=G.bombs.filter(b=>b.x!=x||b.y!=y);tone(110,.12,'sine',.2,60);
- for(const p of G.p)if(p.hp>0&&Math.round(p.x)==x&&Math.round(p.y)==y){hurt(p);let best=null,bd=1e9;for(let b=0;b<H;b++)for(let a=0;a<W;a++)if(!solid(a,b)){const q=Math.hypot(a-x,b-y)+Math.hypot(a-6,b-5)*.01;if(q<bd){bd=q;best=[a,b]}}if(best){[p.x,p.y]=best;p.go=null}}}
+ for(const p of G.p)if(p.hp>0&&Math.round(p.x)==x&&Math.round(p.y)==y){hurt(p);let best=null,bd=1e9;for(let b=0;b<H;b++)for(let a=0;a<W;a++)if(!solid(a,b)){const q=Math.hypot(a-x,b-y)+Math.hypot(a-6,b-5)*.01;if(q<bd){bd=q;best=[a,b]}}if(best){[p.x,p.y]=best;p.go=null}p.f=0}}
 
 // ---- computer players
 function dangers(extra){
  const bs=extra?[...G.bombs,extra]:G.bombs,t=new Map(bs.map(b=>[b,b.t])),area=new Map(bs.map(b=>[b,blast(b)]));
  for(let k=0,ch=true;ch&&k<8;k++){ch=false;for(const b of bs)for(const[x,y]of area.get(b))for(const c of bs)if(c.x==x&&c.y==y&&t.get(c)>t.get(b)){t.set(c,t.get(b));ch=true}}
  const D=[...Array(H)].map(()=>Array(W).fill(99));for(const b of bs)for(const[x,y]of area.get(b))D[y][x]=Math.min(D[y][x],t.get(b));
- for(const f of G.fl)D[f.y][f.x]=0;for(const f of G.fall)D[f.y][f.x]=Math.min(D[f.y][f.x],f.t);return D}
+ for(const f of G.fl)D[f.y][f.x]=0;for(const f of G.fall)D[f.y][f.x]=Math.min(D[f.y][f.x],f.t);
+ if(G.stg&2)HOLES.forEach(([x,y],k)=>{if(holeAt(x,y)>=0)D[y][x]=Math.min(D[y][x],Math.max(0,OPEN-phase(k)))});return D}
 function paths(p,D){
  const sx=Math.round(p.x),sy=Math.round(p.y),v=spd(p),seen={[sx+','+sy]:1},q=[{x:sx,y:sy,n:0,f:null}],o=DIR.slice().sort(()=>Math.random()-.5);
- for(let i=0;i<q.length;i++){const c=q[i];for(const[dx,dy]of o){const x=c.x+dx,y=c.y+dy,k=x+','+y;if(seen[k]||solid(x,y))continue;const t=(c.n+1)/v,d=D[y][x];if(d<99&&t+.25/v>d-.35-.0&&t-.6/v<d+FL+.1)continue;seen[k]=1;q.push({x,y,n:c.n+1,f:c.f||[x,y]})}}
+ for(let i=0;i<q.length;i++){const c=q[i];for(const[dx,dy]of o){const x=c.x+dx,y=c.y+dy,k=x+','+y;if(seen[k]||solid(x,y))continue;const t=(c.n+1)/v,d=D[y][x];if(holeAt(x,y)>=0&&(pit(x,y,Math.max(0,t-.7/v))==2||pit(x,y,t+.7/v)==2))continue;if(d<99&&t+.25/v>d-.35-.0&&t-.6/v<d+FL+.1)continue;seen[k]=1;q.push({x,y,n:c.n+1,f:c.f||[x,y]})}}
  return q}
 function think(p){
  const L=set.cpu,x=Math.round(p.x),y=Math.round(p.y),D=dangers(),q=paths(p,D);
@@ -391,11 +413,14 @@ function step(dt){
   if(G.t<32&&G.sp.length){G.ft-=dt;if(G.ft<=0){G.ft=.31;const[x,y]=G.sp.shift();G.fall.push({x,y,t:.9})}}}
  for(const f of G.fall)f.t-=dt;for(const f of G.fall.filter(f=>f.t<=0))crush(f.x,f.y);G.fall=G.fall.filter(f=>f.t>0);
  for(const p of G.p){if(p.hp<=0)continue;p.inv-=dt;
+  if(p.f>0){p.f-=dt;if(p.f<=0){p.f=0;p.inv=0;hurt(p);away(p)}continue}
   if(G.end)p.w+=dt*9;else if(p.ai)ai(p,dt);else{if(I[p.i].b)put(p,I[p.i].at);if(I[p.i].d>=0)move(p,I[p.i].d,spd(p)*dt)}}
+ if(!G.end)for(const p of G.p){if(p.hp<=0||p.f>0||p.inv>0)continue;const x=Math.round(p.x),y=Math.round(p.y);if(Math.abs(p.x-x)<.36&&Math.abs(p.y-y)<.36&&pit(x,y)==2){p.f=.8;p.x=x;p.y=y;p.go=null;tone(760,.7,'sine',.2,90)}}
+ G.bombs=G.bombs.filter(b=>pit(b.x,b.y)!=2);
  for(const b of G.bombs)b.t-=dt;let b;while((b=G.bombs.find(b=>b.t<=0)))explode(b);
  for(const f of G.fl)f.t-=dt;G.fl=G.fl.filter(f=>f.t>0);
  for(const i of G.items)i.safe-=dt;for(const f of G.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=9*dt}G.fx=G.fx.filter(f=>f.t>0);G.shake-=dt;
- for(const p of G.p){if(p.hp<=0)continue;const x=Math.round(p.x),y=Math.round(p.y);
+ for(const p of G.p){if(p.hp<=0||p.f>0)continue;const x=Math.round(p.x),y=Math.round(p.y);
   if(G.fl.some(f=>f.x==x&&f.y==y&&f.t>.12))hurt(p);
   const it=p.hp>0&&G.items.find(i=>i.x==x&&i.y==y);if(it){G.items=G.items.filter(i=>i!=it);if(it.k==0)p.max=Math.min(6,p.max+1);if(it.k==1)p.r=Math.min(8,p.r+1);if(it.k==2)p.sp=Math.min(4,p.sp+1);if(it.k==3)p.hp=Math.min(4,p.hp+1);tone(660,.1);tone(990,.16,'triangle',.15,990,.08);stats()}}
  const live=G.p.filter(p=>p.hp>0);
@@ -425,13 +450,15 @@ const S=(c,x,y,k=1)=>{const s=c.width/T*k;g.drawImage(c,x-s/2,y-s/2,s,s)};
 function draw(now){
  if(!T||!G)return;g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,sh=G.shake>0&&!calm?Math.sin(now/12)*G.shake*.25:0;g.setTransform(T,0,0,T,T*.8+sh*T,T*.8);
+ if(G.stg&1)for(let x=0;x<W;x++){if(G.m[RY][x]==3)river(g,x,calm?0:now);else if(BR.includes(x)&&G.m[RY][x]==0){river(g,x,calm?0:now);bridge(g,x)}}
+ if(G.stg&2)HOLES.forEach(([x,y],k)=>{const st=pit(x,y);if(!st)return;const u=phase(k)-(st==2?OPEN:5.4);g.save();g.translate(x+(st==1&&!calm?Math.sin(now/28)*.025:0),y);hole(g,st,st==2?Math.min(u,(CY-phase(k))):u);g.restore()});
  for(const f of G.fall){g.globalAlpha=.25+.55*(1-f.t/.9);el(g,f.x,f.y,.45,.45,'#c22d45');g.globalAlpha=1}
  for(const f of G.fl){const a=Math.min(1,f.t/FL*1.8),k=.36+.14*a;g.globalAlpha=a;g.fillStyle='#1c6fb8';g.beginPath();g.roundRect(f.x-k,f.y-k,k*2,k*2,.16);g.fill();g.fillStyle='#fff';g.beginPath();for(let j=0;j<16;j++){const r=j%2?.2:.45,q=j*Math.PI/8+f.t*3;g.lineTo(f.x+Math.cos(q)*r,f.y+Math.sin(q)*r)}g.fill();g.globalAlpha=1}
  for(const i of G.items)S(spr.it[i.k],i.x,i.y+(calm?0:Math.sin(now/250+i.x)*.04));
  for(const b of G.bombs){const hot=b.t<.9&&Math.floor(b.t*10)%2==0;S(hot?spr.b1:spr.b0,b.x,b.y,1+Math.sin(b.t*7)*.05+(FUSE-b.t)*.035)}
  for(const p of G.p)if(p.hp<=0)S(spr.man[p.i],p.x,p.y,.85);
- for(let y=0;y<H;y++){for(let x=0;x<W;x++){const c=G.m[y][x];if(c)S(c==1?spr.tree:spr.soft,x,y)}
-  for(const p of G.p)if(p.hp>0&&Math.round(p.y)==y){if(p.inv>0&&Math.floor(p.inv*10)%2)continue;g.save();g.translate(p.x,p.y-.08);g.scale(1.06,1.06);if(cd>0){g.strokeStyle='#fff';g.lineWidth=.07;g.beginPath();g.arc(0,.05,.62,0,7);g.stroke()}animal(g,p.i,G.end?2:p.d,p.w);g.restore()}}
+ for(let y=0;y<H;y++){for(let x=0;x<W;x++){const c=G.m[y][x];if(c==1||c==2)S(c==1?spr.tree:spr.soft,x,y)}
+  for(const p of G.p)if(p.hp>0&&Math.round(p.y)==y){if(p.inv>0&&!(p.f>0)&&Math.floor(p.inv*10)%2)continue;const lift=G.stg&1&&Math.round(p.y)==RY?Math.max(0,1-Math.abs(p.y-RY)/.75)*.13:0;g.save();g.translate(p.x,p.y-.08-lift);if(p.f>0){const q=Math.max(.05,p.f/.8);g.translate(0,(1-q)*.2);g.rotate((1-q)*5);g.scale(q,q)}g.scale(1.06,1.06);if(cd>0){g.strokeStyle='#fff';g.lineWidth=.07;g.beginPath();g.arc(0,.05,.62,0,7);g.stroke()}animal(g,p.i,G.end?2:p.d,p.w);g.restore()}}
  for(const f of G.fall){S(spr.tree,f.x,f.y-f.t*4,1)}
  for(const f of G.fx)el(g,f.x,f.y,.09,.09,'#fff');
  if(cd>0){const n=Math.ceil(cd-.2);g.font='1.9px "Mochiy Pop One",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=.35;g.lineJoin='round';g.strokeStyle='#8d1a30';g.fillStyle='#fff';const s=n>0?String(n):'スタート！';g.strokeText(s,6,5);g.fillText(s,6,5)}
@@ -457,7 +484,7 @@ $('snd').onclick=()=>{set.snd=set.snd?0:1;save();menu()};
 // ---- one device each: the host's page runs the game, the others send their stick and draw what it shares
 const say=o=>room&&room.presence(o).catch(()=>{});
 // Star network over WebRTC (PeerJS): the room maker is the hub and always runs the game
-const PRE='yukidama-panic-v2-',OPT=window.PEER_OPT||{};
+const PRE='yukidama-panic-v3-',OPT=window.PEER_OPT||{};
 function makeRoom(code,hub,onErr){return new Promise((ok,ng)=>{
  let mine={},hs=[],dirty=false,live=true,done=false,up=null,heard=Date.now(),tries=0,sentAt=0;const cs=new Map(),me=hub?'a':'b'+Math.random().toString(36).slice(2,10);
  const peer=hub?new Peer(PRE+code,OPT):new Peer(OPT);
@@ -511,10 +538,10 @@ function tick(){
   for(const p of ps){const v=p==me?net.want:p.presence.want,w=Number.isInteger(v)&&v>=0?v%6:-1,c=s.indexOf(p.peer),ok=w>=0&&!s[w],fresh=net.wants[p.peer]!==v;net.wants[p.peer]=v;
    if(c<0){const f=ok?w:ALL.find(i=>!s[i]&&(state=='menu'||G.p.some(q=>q.i==i)));if(f!==undefined)s[f]=p.peer}
    else if(w>=0&&w!=c&&fresh&&state=='menu'){s[c]=s[w];s[w]=p.peer}}
-  net.seat=s;const h={t:net.t,seat:s,hp:set.hp,speed:set.speed,cpu:set.cpu,fill:set.fill},k=JSON.stringify(h);if(k!=net.last){net.last=k;say({h})}
+  net.seat=s;const h={t:net.t,seat:s,hp:set.hp,speed:set.speed,cpu:set.cpu,fill:set.fill,stage:set.stage},k=JSON.stringify(h);if(k!=net.last){net.last=k;say({h})}
   const n=s.filter(Boolean).length;net.msg=n<2?'「リンクを おくる」で みんなを よぼう。ばんごうを つたえても いいよ':n+'だい つながったよ！ 6にんまで はいれるよ。そろったら「あそぶ」を おしてね';seatMe(s.indexOf(me.peer));if(state=='menu')menu();return}
  if(H&&H!=me){net.alone=0;const h=H.presence.h;net.seat=ALL.map(i=>typeof h.seat[i]=='string'?h.seat[i]:null);
-  const n=(v,m,d)=>Number.isInteger(v)&&v>=0&&v<=m?v:d;net.cfg={hp:ALL.map(i=>n(h.hp&&h.hp[i],3,2)),speed:n(h.speed,2,1),cpu:n(h.cpu,2,0),fill:n(h.fill,1,0)};
+  const n=(v,m,d)=>Number.isInteger(v)&&v>=0&&v<=m?v:d;net.cfg={hp:ALL.map(i=>n(h.hp&&h.hp[i],3,2)),speed:n(h.speed,2,1),cpu:n(h.cpu,2,0),fill:n(h.fill,1,0),stage:n(h.stage,4,3)};
   net.msg='つながったよ！ すきな キャラを えらんで まっててね';const m=net.seat.indexOf(me.peer);if(H.presence.g)take(H.presence.g);else if(state!='menu')lobby();seatMe(m);if(state=='menu')menu();return}
  if(state!='menu'){lobby()}
  const now=Date.now();net.alone=net.alone||now;net.msg='おへやを さがしているよ…';
@@ -525,22 +552,22 @@ setInterval(tick,500);
 const f2=v=>Math.round(v*100)/100;
 function share(now){
  if(state=='menu'||now-net.sent<50||!G)return;net.sent=now;
- say({g:{s:state,q:++net.bc,t:f2(G.t),c:f2(cd),m:G.m.map(r=>r.join('')).join(''),e:G.end?1:0,v:G.win?G.win.i:-1,w:wins,
-  p:G.p.map(p=>[p.i,f2(p.x),f2(p.y),p.d,p.hp,f2(Math.max(0,p.inv)),p.sp,p.ai?1:0]),b:G.bombs.map(b=>[b.x,b.y,f2(b.t)]),f:G.fl.map(f=>[f.x+f.y*W,f2(f.t)]),a:G.fall.map(f=>[f.x+f.y*W,f2(f.t)]),i:G.items.map(i=>[i.x+i.y*W,i.k])}})}
+ say({g:{s:state,k:G.stg,q:++net.bc,t:f2(G.t),c:f2(cd),m:G.m.map(r=>r.join('')).join(''),e:G.end?1:0,v:G.win?G.win.i:-1,w:wins,
+  p:G.p.map(p=>[p.i,f2(p.x),f2(p.y),p.d,p.hp,f2(Math.max(0,p.inv)),p.sp,p.ai?1:0,f2(p.f||0)]),b:G.bombs.map(b=>[b.x,b.y,f2(b.t)]),f:G.fl.map(f=>[f.x+f.y*W,f2(f.t)]),a:G.fall.map(f=>[f.x+f.y*W,f2(f.t)]),i:G.items.map(i=>[i.x+i.y*W,i.k])}})}
 function take(g){
  if(g.q===net.q||typeof g.m!='string'||g.m.length!=W*H||!Array.isArray(g.p))return;net.q=g.q;net.gt=Date.now();
  const old=state=='menu'?null:G,N=v=>+v||0,L=a=>Array.isArray(a)?a:[],cell=v=>({x:N(v[0])%W,y:Math.floor(N(v[0])/W),t:N(v[1])}),sk=i=>P[i]!==undefined;
  const m=[...Array(H)].map((_,y)=>[...g.m.slice(y*W,y*W+W)].map(Number));
  wins=ALL.map(i=>Math.min(GOAL,N(L(g.w)[i])));
  const ps=g.p.filter(a=>sk(a[0])).map(a=>{const o=old&&old.p.find(q=>q.i==a[0]),x=N(a[1]),y=N(a[2]),far=!o||Math.hypot(o.x-x,o.y-y)>1.7;
-  return{i:a[0],x:far?x:o.x,y:far?y:o.y,tx:x,ty:y,d:a[3]&3,w:o?o.w:0,hp:Math.min(4,N(a[4])),inv:N(a[5]),sp:N(a[6]),ai:!!a[7]}});
- const n={m,t:N(g.t),bombs:L(g.b).map(b=>({x:N(b[0]),y:N(b[1]),t:N(b[2])})),fl:L(g.f).map(cell),fall:L(g.a).map(cell),items:L(g.i).filter(v=>IC[v[1]]).map(v=>({x:v[0]%W,y:Math.floor(v[0]/W),k:v[1]})),fx:old?old.fx:[],shake:old?old.shake:0,end:g.e?1:0,p:ps};
+  return{i:a[0],x:far?x:o.x,y:far?y:o.y,tx:x,ty:y,d:a[3]&3,w:o?o.w:0,hp:Math.min(4,N(a[4])),inv:N(a[5]),sp:N(a[6]),ai:!!a[7],f:N(a[8])}});
+ const n={m,stg:N(g.k)&3,t:N(g.t),bombs:L(g.b).map(b=>({x:N(b[0]),y:N(b[1]),t:N(b[2])})),fl:L(g.f).map(cell),fall:L(g.a).map(cell),items:L(g.i).filter(v=>IC[v[1]]).map(v=>({x:v[0]%W,y:Math.floor(v[0]/W),k:v[1]})),fx:old?old.fx:[],shake:old?old.shake:0,end:g.e?1:0,p:ps};
  n.win=ps.find(p=>p.i==g.v)||null;
  if(old){
   if(n.bombs.some(b=>!old.bombs.some(o=>o.x==b.x&&o.y==b.y)))tone(300,.1,'sine',.16,180);
   if(n.fl.some(f=>f.t>.3&&!old.fl.some(o=>o.x==f.x&&o.y==f.y))){boom();n.shake=.2}
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(old.m[y][x]==2&&m[y][x]==0)for(let j=0;j<6;j++)n.fx.push({x,y,vx:(Math.random()-.5)*5,vy:-Math.random()*4,t:.5});
-  for(const p of ps){const o=old.p.find(q=>q.i==p.i);if(o&&p.hp<o.hp&&!(N(g.c)>0))tone(p.hp?600:420,.3,'triangle',.18,120)}
+  for(const p of ps){const o=old.p.find(q=>q.i==p.i);if(o&&p.f>0&&!(o.f>0))tone(760,.7,'sine',.2,90);if(o&&p.hp<o.hp&&!(N(g.c)>0))tone(p.hp?600:420,.3,'triangle',.18,120)}
   if(n.end&&!old.end)tune(n.win?[523,659,784,1047]:[392,330])}
  const c=N(g.c);if(Math.ceil(c-.2)!=Math.ceil(cd-.2)&&c>0)tone(c>.2?440:880,.18,'triangle',.15);cd=c;
  const same=old&&old.p.length==ps.length&&ps.every((p,k)=>p.i==old.p[k].i);G=n;const was=state;state=['play','over','pause'].includes(g.s)?g.s:'play';
@@ -550,7 +577,7 @@ function guest(dt){
  if(state=='menu'||!G)return;const I=read();
  if(state=='play'){if(cd>0)cd-=dt;else if(!G.end)G.t-=dt;for(const b of G.bombs)b.t=Math.max(.02,b.t-dt);for(const f of G.fl)f.t-=dt;G.fl=G.fl.filter(f=>f.t>0);for(const f of G.fall)f.t=Math.max(0,f.t-dt);
   for(const f of G.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=9*dt}G.fx=G.fx.filter(f=>f.t>0);G.shake-=dt;
-  for(const p of G.p){p.inv-=dt;if(p.hp<=0){p.x=p.tx;p.y=p.ty;continue}const mine=p.i==net.me&&cd<=0&&!G.end,d=mine?I[p.i].d:-1;
+  for(const p of G.p){p.inv-=dt;if(p.f>0)p.f=Math.max(.01,p.f-dt);if(p.hp<=0||p.f>0){p.x=p.tx;p.y=p.ty;continue}const mine=p.i==net.me&&cd<=0&&!G.end,d=mine?I[p.i].d:-1;
    if(d>=0)move(p,d,spd(p)*dt);const k=Math.min(1,dt*(d>=0?1.5:14)),ax=(p.tx-p.x)*k,ay=(p.ty-p.y)*k;p.x+=ax;p.y+=ay;if(d<0)p.w+=Math.hypot(ax,ay)*7;if(G.end)p.w+=dt*9}}
  const p=G.p.find(p=>p.i==net.me);if(!p)return;const o=I[p.i];if(o.b){net.bc++;net.at=[f2(p.x),f2(p.y)]}
  const v=[state=='play'?o.d:-1,net.bc,...(net.at||[0,0])],k=v.join();if(k!=net.k){net.k=k;say({i:v})}}
